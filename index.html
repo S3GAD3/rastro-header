@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>RASTRO-HEADER · Email Header Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --kraft:#d9c9a3; --kraft-dark:#c4b088; --kraft-shadow:#a8926a;
+  --paper:#f0e6cc; --paper-dark:#e4d7b0;
+  --ink:#2b2320; --ink-soft:#4a3f36;
+  --stamp-red:#9c2b2b; --stamp-red-dark:#6f1c1c;
+  --stamp-blue:#1f3d5c; --stamp-blue-dark:#142a40;
+  --stamp-green:#33502f; --stamp-green-dark:#213620;
+  --stamp-amber:#8a6a1c; --stamp-amber-dark:#5e480f;
+  --tape:rgba(230,220,180,.55); --folder-tab:#c9a876;
+  --shadow:3px 3px 0 rgba(0,0,0,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh;color:var(--ink);
+  font-family:'Courier Prime','Courier New',monospace;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.015) 0px,rgba(0,0,0,.015) 1px,transparent 1px,transparent 3px),
+    radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.15),transparent 60%),
+    var(--kraft);}
+a{color:inherit} ::selection{background:var(--stamp-amber);color:#fff}
+.title-font{font-family:'Special Elite','Courier New',monospace;letter-spacing:1px}
+button,input,textarea{font:inherit}
+
+/* ===== EXPEDIENTE / CARPETA ===== */
+.folder-wrap{max-width:1180px;margin:28px auto 60px;padding:0 16px}
+.folder-tab{display:inline-block;background:var(--folder-tab);border:2px solid var(--ink);border-bottom:none;
+  padding:8px 26px 10px;margin-left:30px;border-radius:8px 8px 0 0;font-family:'Special Elite',monospace;
+  font-size:13px;letter-spacing:2px;color:var(--ink)}
+.folder-body{position:relative;background:var(--paper);
+  background-image:radial-gradient(circle at 85% 5%,rgba(255,255,255,.35),transparent 40%);
+  border:3px solid var(--ink);border-radius:4px 10px 10px 10px;
+  padding:30px 26px 22px;box-shadow:6px 6px 0 rgba(0,0,0,.18),0 22px 45px rgba(30,20,10,.28)}
+.tape{position:absolute;width:110px;height:34px;background:var(--tape);border:1px solid rgba(80,60,30,.25);
+  box-shadow:0 1px 3px rgba(0,0,0,.15);opacity:.9}
+.tape.t1{top:-16px;left:36px;transform:rotate(-5deg)} .tape.t2{top:-14px;right:60px;transform:rotate(4deg)}
+.corner{position:absolute;width:26px;height:26px;border-color:var(--ink);opacity:.55}
+.corner.tl{top:8px;left:8px;border-top:3px solid;border-left:3px solid}
+.corner.br{bottom:8px;right:8px;border-bottom:3px solid;border-right:3px solid}
+.stamp-mark{position:absolute;top:18px;right:26px;border:2px solid var(--stamp-red-dark);color:var(--stamp-red-dark);
+  padding:4px 12px;border-radius:5px;transform:rotate(6deg);font-family:'Special Elite',monospace;
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
+
+/* ===== HEADER ===== */
+header.expediente-header{text-align:center;margin-bottom:20px}
+.brandline{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}
+.brandline .badge{width:44px;height:44px} .brandline .badge svg{width:100%;height:100%}
+.brandline .brand-txt{text-align:left}
+.brandline .brand-eyebrow{font-size:10px;letter-spacing:.18em;color:var(--stamp-amber-dark);text-transform:uppercase}
+.brandline .brand-name{font-family:'Special Elite',monospace;font-size:14px;letter-spacing:.06em}
+.brandline .brand-name span{color:var(--stamp-blue)}
+header.expediente-header h1{font-size:clamp(28px,5vw,44px);margin:4px 0 6px}
+header.expediente-header .sub{color:var(--ink-soft);font-size:13px;max-width:66ch;margin:0 auto 12px;line-height:1.55}
+.case-meta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:11px;color:var(--ink-soft)}
+.case-meta span{border:1px solid var(--ink);background:var(--paper-dark);border-radius:10px;padding:3px 10px}
+
+/* ===== GRID / PANELS ===== */
+.grid{display:grid;grid-template-columns:1.12fr .88fr;gap:18px;margin-top:20px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:8px;box-shadow:var(--shadow);overflow:hidden}
+.head{padding:12px 15px;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--kraft-dark)}
+.title{font-family:'Special Elite',monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink)}
+.body{padding:16px}
+.small{font-size:11px;color:var(--ink-soft)}
+
+.editor{min-height:320px;width:100%;resize:vertical;background:var(--paper);border:2px solid var(--ink);
+  color:var(--ink);border-radius:6px;padding:13px;outline:none;font-family:'Courier Prime',monospace;
+  font-size:12.5px;line-height:1.55}
+.editor:focus{border-color:var(--stamp-blue);box-shadow:0 0 0 3px rgba(31,61,92,.12)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.btn{border:2px solid var(--ink);background:var(--paper-dark);color:var(--ink);border-radius:6px;
+  padding:8px 13px;cursor:pointer;font-family:'Courier Prime',monospace;font-weight:700;font-size:12px;
+  box-shadow:2px 2px 0 rgba(0,0,0,.12);transition:.12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(0,0,0,.16)}
+.btn.primary{font-family:'Special Elite',monospace;letter-spacing:1px;text-transform:uppercase;
+  border-color:var(--stamp-red-dark);background:var(--stamp-red);color:#f6ead0;box-shadow:3px 3px 0 var(--stamp-red-dark)}
+.btn.primary:hover{box-shadow:4px 4px 0 var(--stamp-red-dark)}
+.btn.ghost{background:var(--paper)}
+.btn.danger{border-color:var(--stamp-red-dark);color:var(--stamp-red-dark);background:#f3d9d3}
+
+.scorebox{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:center}
+.gauge{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--stamp-green) 0deg,var(--paper-dark) 0);position:relative}
+.gauge:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.gauge strong{z-index:2;font-size:26px} .gauge span{z-index:2;font-size:9.5px;color:var(--ink-soft);display:block;text-align:center}
+.summary h2{font-size:19px;margin:0 0 4px;font-family:'Special Elite',monospace}
+.summary p{margin:0;color:var(--ink-soft)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chip{padding:5px 9px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper-dark);color:var(--ink-soft);font-size:11px}
+.chip.ok{border-color:var(--stamp-green-dark);color:var(--stamp-green-dark);background:#dde9d6}
+.chip.warn{border-color:var(--stamp-amber-dark);color:var(--stamp-amber-dark);background:#f3e9cf}
+.chip.bad{border-color:var(--stamp-red-dark);color:var(--stamp-red-dark);background:#f3d9d3}
+.chip.info{border-color:var(--stamp-blue-dark);color:var(--stamp-blue-dark);background:#dbe6ee}
+.keyfacts{list-style:none;margin:0;padding:0;font-size:12.5px}
+.keyfacts li{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--kraft-shadow)}
+.keyfacts li:last-child{border-bottom:none}
+.keyfacts .ico{flex:none;width:18px;text-align:center;font-size:13px;line-height:1.4}
+.keyfacts b{font-weight:700}
+
+.section{margin-top:18px} .section:first-child{margin-top:0}
+.sectiontitle{font-family:'Special Elite',monospace;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:12.5px;margin-bottom:10px;letter-spacing:.04em}
+.table{width:100%;border-collapse:collapse}
+.table td{padding:8px;border-bottom:1px solid var(--kraft-shadow);vertical-align:top}
+.table td:first-child{width:150px;color:var(--ink-soft)}
+.mono{font-family:'Courier Prime',monospace;word-break:break-word}
+.auth{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.authbox{border:2px solid var(--ink);border-radius:8px;padding:12px;background:var(--paper-dark)}
+.authbox b{font-size:11.5px;font-family:'Special Elite',monospace}
+.authval{font-size:19px;font-weight:700;margin-top:2px}
+.pass{color:var(--stamp-green-dark)} .fail{color:var(--stamp-red-dark)} .neutral{color:var(--stamp-amber-dark)}
+
+.alert{border:1.5px solid var(--ink);border-left:5px solid var(--stamp-blue);background:var(--paper-dark);border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.alert.high{border-left-color:var(--stamp-red-dark)} .alert.medium{border-left-color:var(--stamp-amber-dark)} .alert.low{border-left-color:var(--stamp-blue)}
+.alert .sev{font-family:'Special Elite',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+.alert strong{display:block;margin-top:2px} .alert p{margin:4px 0 0;color:var(--ink-soft);font-size:12px}
+.empty{color:var(--ink-soft);border:1.5px dashed var(--ink);border-radius:8px;padding:18px;text-align:center;background:var(--paper-dark)}
+
+.timeline{position:relative;padding-left:25px}
+.hop{position:relative;padding:0 0 17px 15px;border-left:2px solid var(--kraft-shadow)}
+.hop:last-child{padding-bottom:0}
+.hop:before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--stamp-blue);left:-6px;top:4px;border:2px solid var(--paper)}
+.hop .n{font-weight:700;font-family:'Special Elite',monospace;font-size:12.5px}
+.hop .meta{color:var(--ink-soft);font-size:11px;margin-top:3px}
+.hop code{display:block;margin-top:5px;background:var(--paper-dark);border:1px solid var(--kraft-shadow);border-radius:5px;padding:6px 8px;color:var(--ink-soft);font-size:10.5px;white-space:normal}
+
+.full{grid-column:1/-1}
+.graphwrap{height:460px;position:relative;background:radial-gradient(circle at 50% 50%,rgba(196,176,136,.5),transparent 60%),var(--paper);border-top:2px solid var(--ink);overflow:hidden}
+.graphwrap canvas{width:100%;height:100%;display:block}
+.graphlegend{position:absolute;left:12px;top:12px;padding:8px 10px;border:1.5px solid var(--ink);background:rgba(240,230,204,.92);border-radius:8px;color:var(--ink-soft);font-size:10px}
+.graphcontrols{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.graphcontrols .btn{padding:6px 9px}
+.indicator-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.indicator{background:var(--paper-dark);border:1.5px solid var(--ink);padding:10px;border-radius:7px}
+.indicator .type{font-size:9.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+.indicator .val{margin-top:3px}
+.pivot{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--ink);background:var(--paper-dark);padding:9px 11px;border-radius:7px;margin-bottom:7px}
+.pivot a{color:var(--stamp-blue-dark);text-decoration:none;font-weight:700}
+.pivot a:hover{text-decoration:underline}
+.report{white-space:pre-wrap;background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:14px;font-family:'Courier Prime',monospace;color:var(--ink);max-height:420px;overflow:auto;font-size:11.5px}
+.hidden{display:none!important}
+.footer{text-align:center;color:var(--ink-soft);padding:20px 0 6px;font-size:11px}
+.kbd{font-family:'Courier Prime',monospace;border:1px solid var(--ink);border-bottom-width:2px;padding:1px 5px;border-radius:5px;background:var(--paper-dark)}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.stat{border:1.5px solid var(--ink);background:var(--paper-dark);padding:9px 10px;border-radius:8px}
+.stat b{font-size:17px;display:block} .stat span{font-size:9.5px;color:var(--ink-soft);text-transform:uppercase}
+.notice{border:1.5px dashed var(--stamp-amber-dark);background:#f3e9cf;border-radius:6px;padding:9px 12px;font-size:11.5px;color:var(--ink-soft);margin-bottom:16px}
+
+/* ===== INTERPRETACIÓN ===== */
+.interpret{position:relative;border:2px solid var(--ink);border-radius:8px;background:var(--paper-dark);padding:18px 20px;box-shadow:var(--shadow)}
+.interpret .verdict-stamp{display:inline-block;border:3px solid var(--stamp-red-dark);color:var(--stamp-red-dark);
+  font-family:'Special Elite',monospace;font-size:14px;letter-spacing:2px;text-transform:uppercase;
+  padding:6px 16px;border-radius:6px;transform:rotate(-2deg);margin-bottom:14px}
+.interpret .verdict-stamp.ok{border-color:var(--stamp-green-dark);color:var(--stamp-green-dark)}
+.interpret .verdict-stamp.warn{border-color:var(--stamp-amber-dark);color:var(--stamp-amber-dark)}
+.interpret p{margin:0 0 11px;line-height:1.65;font-size:13px;color:var(--ink)}
+.interpret p:last-of-type{margin-bottom:0}
+.interpret .reclist{margin:12px 0 0;padding-left:0;list-style:none}
+.interpret .reclist li{padding:8px 10px 8px 30px;position:relative;border:1px solid var(--ink);background:var(--paper);
+  border-radius:6px;margin-bottom:6px;font-size:12px;line-height:1.5}
+.interpret .reclist li:before{content:"▸";position:absolute;left:11px;top:8px;color:var(--stamp-blue);font-weight:700}
+.interpret .caveat{margin-top:14px;padding-top:12px;border-top:1px dashed var(--kraft-shadow);font-size:10.5px;color:var(--ink-soft);font-style:italic}
+
+.privacy-box{text-align:left;max-width:680px;margin:14px auto 0;border:1.5px dashed var(--ink-soft);border-radius:6px;padding:10px 14px;background:var(--paper-dark)}
+.privacy-box ul{margin:6px 0 0;padding-left:18px}
+.stamp-note{display:inline-block;border:2px solid var(--stamp-red-dark);color:var(--stamp-red-dark);padding:4px 12px;border-radius:4px;transform:rotate(-2deg);font-family:'Special Elite',monospace;font-weight:700;letter-spacing:1px;margin-top:8px}
+
+@media(max-width:900px){.grid{grid-template-columns:1fr}.auth,.indicator-grid,.statrow{grid-template-columns:1fr 1fr}.graphwrap{height:400px}}
+@media(max-width:560px){.folder-body{padding:24px 14px}.auth,.indicator-grid,.statrow{grid-template-columns:1fr}.scorebox{grid-template-columns:1fr}.gauge{margin:auto}header.expediente-header h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="folder-wrap">
+  <div class="folder-tab title-font">EXPEDIENTE · RASTRO-HEADER</div>
+  <div class="folder-body">
+    <div class="tape t1"></div><div class="tape t2"></div>
+    <div class="corner tl"></div><div class="corner br"></div>
+    <div class="stamp-mark">Confidencial</div>
+
+    <header class="expediente-header">
+      <div class="brandline">
+        <div class="badge"><svg viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="26" stroke="#8a6a1c" stroke-width="1.5" opacity="0.6"/>
+          <circle cx="28" cy="28" r="20" stroke="#1f3d5c" stroke-width="1" opacity="0.5"/>
+          <path d="M28 10 L28 46 M10 28 L46 28" stroke="#8a6a1c" stroke-width="0.75" opacity="0.35"/>
+          <text x="28" y="25" text-anchor="middle" font-family="Courier Prime, monospace" font-size="9" font-weight="700" fill="#2b2320">OSINT</text>
+          <text x="28" y="37" text-anchor="middle" font-family="Courier Prime, monospace" font-size="8" font-weight="700" fill="#8a6a1c">S3GAD3</text>
+        </svg></div>
+        <div class="brand-txt"><div class="brand-eyebrow">Herramientas OSINT</div><div class="brand-name">OSINT <span>S3GAD3</span></div></div>
+      </div>
+      <h1 class="title-font">RASTRO-HEADER</h1>
+      <div class="sub">Análisis forense de cabeceras de correo · autenticación SPF/DKIM/DMARC, reconstrucción de ruta SMTP, grafo de infraestructura e interpretación asistida para el investigador.</div>
+      <div class="case-meta"><span>REF: <span id="refNum">—</span></span><span>KIT: RASTRO series companion</span><span id="today"></span></div>
+    </header>
+
+    <div class="notice">🔒 <b>Análisis 100% local</b> — la cabecera pegada se procesa en tu navegador y no se envía a ningún servidor. Los pivotes OSINT (sección 09) abren fuentes públicas externas solo cuando pulsas cada enlace. Tras analizar, revisa primero <b>"Datos clave"</b> (sección 02) para una lectura rápida, y la sección <b>10</b> para el informe interpretativo completo con recomendaciones.</div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="head"><div class="title">01 · Cabecera original</div><div class="small">Pega "Mostrar original / Ver origen"</div></div>
+        <div class="body">
+          <textarea id="raw" class="editor" spellcheck="false" placeholder="Received: from ...&#10;Authentication-Results: ...&#10;From: ...&#10;To: ...&#10;Subject: ...&#10;Message-ID: ..."></textarea>
+          <div class="toolbar">
+            <button class="btn primary" id="analyze">▶ Analizar cabecera</button>
+            <button class="btn" id="sample">Cargar ejemplo</button>
+            <button class="btn ghost" id="paste">Pegar</button>
+            <button class="btn danger" id="clear">Limpiar</button>
+          </div>
+          <div class="small" style="margin-top:10px">Consejo: pega la cabecera completa. Los campos <span class="kbd">Received</span> se analizan desde el salto más cercano al destinatario hacia el origen y después se invierten para la timeline.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head"><div class="title">02 · Evaluación técnica</div><div id="status" class="small">Sin analizar</div></div>
+        <div class="body">
+          <div class="scorebox">
+            <div class="gauge" id="gauge"><div style="z-index:2;text-align:center"><strong id="score">—</strong><span>anomalías / 100</span></div></div>
+            <div class="summary"><h2 id="verdict">Esperando cabecera</h2><p id="verdictText">El motor local comprobará identidad, autenticación, ruta, indicadores y discrepancias.</p><div class="chips" id="topchips"></div></div>
+          </div>
+          <div class="section" id="keyfacts"></div>
+          <div class="statrow"><div class="stat"><b id="sIPs">0</b><span>IPs</span></div><div class="stat"><b id="sDomains">0</b><span>Dominios</span></div><div class="stat"><b id="sHops">0</b><span>Saltos</span></div><div class="stat"><b id="sAlerts">0</b><span>Alertas</span></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head"><div class="title">03 · Identidad del mensaje</div></div>
+        <div class="body" id="identity"><div class="empty">Sin datos.</div></div>
+      </div>
+
+      <div class="card">
+        <div class="head"><div class="title">04 · Autenticación</div></div>
+        <div class="body"><div class="auth"><div class="authbox"><b>SPF</b><div class="authval neutral" id="spf">—</div><div class="small" id="spfDetail"></div></div><div class="authbox"><b>DKIM</b><div class="authval neutral" id="dkim">—</div><div class="small" id="dkimDetail"></div></div><div class="authbox"><b>DMARC</b><div class="authval neutral" id="dmarc">—</div><div class="small" id="dmarcDetail"></div></div></div><div class="section" id="dkimExtra"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="head"><div class="title">05 · Anomalías detectadas</div></div>
+        <div class="body" id="alerts"><div class="empty">El motor de reglas aparecerá aquí.</div></div>
+      </div>
+
+      <div class="card">
+        <div class="head"><div class="title">06 · Ruta del mensaje</div></div>
+        <div class="body" id="timeline"><div class="empty">La cadena Received se reconstruirá cronológicamente.</div></div>
+      </div>
+
+      <div class="card full">
+        <div class="head"><div class="title">07 · Grafo de infraestructura</div><div class="small">Arrastra nodos · rueda para zoom · arrastra fondo para mover</div></div>
+        <div class="graphwrap"><canvas id="graph"></canvas><div class="graphlegend">FROM / email · DOMAIN · HOST · IP · AUTH</div><div class="graphcontrols"><button class="btn" id="zoomIn">＋</button><button class="btn" id="zoomOut">−</button><button class="btn" id="resetGraph">Recentrar</button></div></div>
+      </div>
+
+      <div class="card">
+        <div class="head"><div class="title">08 · Indicadores extraídos</div></div>
+        <div class="body"><div id="indicators"><div class="empty">IPs, dominios y correos aparecerán aquí.</div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="head"><div class="title">09 · Pivotes OSINT</div></div>
+        <div class="body"><div id="pivots"><div class="empty">Se generarán accesos de investigación sobre los indicadores encontrados.</div></div></div>
+      </div>
+
+      <div class="card full">
+        <div class="head"><div class="title">10 · Resumen para el investigador</div><div class="small">Interpretación en lenguaje llano, generada a partir de las reglas anteriores</div></div>
+        <div class="body" id="interpretation"><div class="empty">Aquí aparecerá una lectura interpretativa del caso una vez analices una cabecera: qué apunta el resultado, por qué, y qué comprobar a continuación.</div></div>
+      </div>
+
+      <div class="card full">
+        <div class="head"><div class="title">11 · Informe técnico completo</div><div class="toolbar" style="margin:0"><button class="btn" id="copyReport">Copiar</button><button class="btn" id="txt">TXT</button><button class="btn" id="json">JSON</button></div></div>
+        <div class="body"><div class="report" id="report">RASTRO-HEADER · pendiente de análisis.</div></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      RASTRO SERIES · EMAIL HEADER INTELLIGENCE · procesamiento client-side
+      <div class="privacy-box">
+        <b>Disclaimer:</b> herramienta de uso interno autorizado para investigación de ciberinteligencia y cibercrimen. El análisis técnico y el resumen interpretativo se generan mediante reglas locales predefinidas; no constituyen un dictamen pericial ni una atribución. Una puntuación de anomalías alta es un indicio para priorizar la revisión, no una prueba de fraude o phishing por sí sola — corrobora siempre con fuentes independientes, contexto del caso y, si procede, cooperación con el proveedor de correo.
+        <div><span class="stamp-note">Solo para uso investigativo</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s),
+  esc = (s) =>
+    (s ?? "")
+      .toString()
+      .replace(
+        /[&<>"']/g,
+        (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[m],
+      );
+const state = { result: null, graph: { nodes: [], edges: [], scale: 1, ox: 0, oy: 0 } };
+(function initCase() {
+  const now = new Date();
+  $("#refNum").textContent =
+    "RH-" +
+    now.getFullYear().toString().slice(2) +
+    String(now.getMonth() + 1).padStart(2, "0") +
+    String(now.getDate()).padStart(2, "0") +
+    "-" +
+    Math.random().toString(36).slice(2, 6).toUpperCase();
+  $("#today").textContent = now.toLocaleDateString("es-ES", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+})();
+function unfold(raw) {
+  return raw.replace(/\r\n/g, "\n").replace(/\n[ \t]+/g, " ");
+}
+function parseHeaders(raw) {
+  const u = unfold(raw),
+    lines = u.split("\n"),
+    map = {};
+  for (const line of lines) {
+    const i = line.indexOf(":");
+    if (i < 1) continue;
+    const k = line.slice(0, i).trim().toLowerCase(),
+      v = line.slice(i + 1).trim();
+    (map[k] ??= []).push(v);
+  }
+  return map;
+}
+function first(h, k) {
+  return (h[k] || [])[0] || "";
+}
+function emailFrom(s) {
+  s = s || "";
+  // Prioriza la dirección real entre < >, tal y como exige RFC 5322, para que un email-señuelo
+  // en el nombre visible (p.ej. "Soporte Banco <fraude@otro.tld>") no se confunda con la dirección real.
+  const angle = s.match(/<([^<>]+)>/);
+  if (angle) {
+    const m = angle[1].match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    if (m) return m[0].toLowerCase();
+  }
+  const m = s.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  return m ? m[0].toLowerCase() : "";
+}
+function domainOfEmail(e) {
+  return e && e.includes("@") ? e.split("@").pop().replace(/[>\s]/g, "").toLowerCase() : "";
+}
+function domainish(s) {
+  s = s || "";
+  const out = [];
+  // Se descartan coincidencias seguidas inmediatamente de "=", que en cabeceras suelen ser
+  // nombres de parámetros (smtp.mailfrom=, header.from=, header.i=...) y no dominios reales.
+  for (const m of s.matchAll(/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}/gi)) {
+    const end = m.index + m[0].length;
+    if (s[end] === "=") continue;
+    out.push(m[0].toLowerCase());
+  }
+  return out;
+}
+function ipv4s(s) {
+  return [
+    ...new Set(
+      ((s || "").match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || []).filter((ip) =>
+        ip.split(".").every((n) => +n <= 255),
+      ),
+    ),
+  ];
+}
+function ipv6s(s) {
+  const raw = ((s || "").match(/\[?((?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{0,4})\]?/gi) || []).map((x) =>
+    x.replace(/[\[\]]/g, ""),
+  );
+  // Heurística: exige al menos 3 dos-puntos para descartar horas (hh:mm:ss) u otros falsos positivos.
+  return [
+    ...new Set(raw.filter((x) => (x.match(/:/g) || []).length >= 3).map((x) => x.toLowerCase())),
+  ];
+}
+function ips(s) {
+  return [...ipv4s(s), ...ipv6s(s)];
+}
+function privateIP(ip) {
+  if (ip.includes(":")) {
+    // IPv6
+    return (
+      /^::1$/.test(ip) || /^fe80:/i.test(ip) || /^f[cd][0-9a-f]{0,2}:/i.test(ip) || /^::$/i.test(ip)
+    );
+  }
+  const a = ip.split(".").map(Number);
+  if (a.length !== 4 || a.some((n) => Number.isNaN(n))) return false;
+  return (
+    a[0] === 10 ||
+    a[0] === 127 ||
+    (a[0] === 192 && a[1] === 168) ||
+    (a[0] === 172 && a[1] >= 16 && a[1] <= 31) ||
+    (a[0] === 169 && a[1] === 254) ||
+    a[0] === 0
+  );
+}
+const FREEMAIL = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "outlook.com",
+  "outlook.es",
+  "hotmail.com",
+  "hotmail.es",
+  "live.com",
+  "msn.com",
+  "yahoo.com",
+  "yahoo.es",
+  "icloud.com",
+  "me.com",
+  "aol.com",
+  "protonmail.com",
+  "proton.me",
+  "gmx.com",
+  "gmx.es",
+  "mail.com",
+  "yandex.com",
+  "yandex.ru",
+  "zoho.com",
+  "tutanota.com",
+]);
+function isFreemail(d) {
+  return !!d && FREEMAIL.has(d.toLowerCase());
+}
+function authResult(text, key) {
+  const m = (text || "").match(new RegExp("\\b" + key + "\\s*=\\s*([a-zA-Z_-]+)", "i"));
+  return m ? m[1].toLowerCase() : "";
+}
+function headerParam(s, p) {
+  const m = (s || "").match(new RegExp("(?:^|[;\\s])" + p + "=([^;\\s]+)", "i"));
+  return m ? m[1].replace(/[<>]/g, "") : "";
+}
+function orgDomain(d) {
+  if (!d) return "";
+  const parts = d.toLowerCase().split(".");
+  return parts.length > 1 ? parts.slice(-2).join(".") : d;
+}
+function sameOrg(a, b) {
+  return !!a && !!b && orgDomain(a) === orgDomain(b);
+}
+function parseReceived(v, i) {
+  const ipList = ips(v);
+  const hostMatches = domainish(v);
+  const from = (v.match(/^from\s+([^\s(]+)/i) || [])[1] || hostMatches[0] || "";
+  const by = (v.match(/\bby\s+([^\s(;]+)/i) || [])[1] || hostMatches[1] || "";
+  const withp = (v.match(/\bwith\s+([^;\s]+)/i) || [])[1] || "";
+  const datePart = v.includes(";") ? v.slice(v.lastIndexOf(";") + 1).trim() : "";
+  let dt = null;
+  try {
+    const d = new Date(datePart);
+    if (!isNaN(d)) dt = d;
+  } catch {}
+  return {
+    index: i,
+    raw: v,
+    from,
+    by,
+    protocol: withp,
+    ips: ipList,
+    publicIPs: ipList.filter((x) => !privateIP(x)),
+    date: datePart,
+    dt,
+  };
+}
+function analyze(raw) {
+  try {
+    doAnalyze(raw);
+  } catch (e) {
+    console.error(e);
+    $("#status").textContent = "Error al analizar";
+    $("#verdict").textContent = "No se ha podido completar el análisis";
+    $("#verdictText").textContent =
+      'La cabecera pegada tiene un formato que el motor local no ha podido interpretar. Revisa que hayas copiado el texto completo de "Mostrar original / Ver origen" sin recortar, y vuelve a intentarlo.';
+    $("#interpretation").innerHTML =
+      `<div class="empty">No se ha podido generar el resumen: ${esc(e.message || String(e))}</div>`;
+  }
+}
+function doAnalyze(raw) {
+  const h = parseHeaders(raw),
+    authText = [
+      ...(h["authentication-results"] || []),
+      ...(h["arc-authentication-results"] || []),
+    ].join(" ; ");
+  const fromRaw = first(h, "from"),
+    toRaw = first(h, "to"),
+    replyRaw = first(h, "reply-to"),
+    returnRaw = first(h, "return-path"),
+    senderRaw = first(h, "sender");
+  const from = emailFrom(fromRaw),
+    to = emailFrom(toRaw),
+    reply = emailFrom(replyRaw),
+    ret = emailFrom(returnRaw),
+    sender = emailFrom(senderRaw);
+  const fromD = domainOfEmail(from),
+    replyD = domainOfEmail(reply),
+    retD = domainOfEmail(ret),
+    msg = first(h, "message-id"),
+    msgD = (msg.match(/@([^>\s]+)/) || [])[1]?.toLowerCase() || "";
+  // Nombre visible que suplanta una dirección distinta a la que realmente envía (p.ej. "soporte@banco.com" <fraude@otro.tld>)
+  const displayPart = fromRaw.includes("<") ? fromRaw.slice(0, fromRaw.indexOf("<")) : "";
+  const displayEmail = emailFrom(displayPart);
+  const displaySpoof = !!(displayEmail && from && displayEmail !== from);
+  const originIP = (
+    first(h, "x-originating-ip") ||
+    first(h, "x-sender-ip") ||
+    first(h, "client-ip") ||
+    ""
+  )
+    .replace(/[\[\]]/g, "")
+    .trim();
+  const spf =
+    authResult(authText, "spf") ||
+    authResult(first(h, "received-spf"), "spf") ||
+    ((first(h, "received-spf").match(/^([a-z]+)/i) || [])[1] || "").toLowerCase();
+  const dkim = authResult(authText, "dkim");
+  const dmarc = authResult(authText, "dmarc");
+  const dkimSig = first(h, "dkim-signature");
+  const dkimD = headerParam(dkimSig, "d"),
+    dkimS = headerParam(dkimSig, "s"),
+    dkimA = headerParam(dkimSig, "a");
+  const smtpFrom = (authText.match(/smtp\.mailfrom=([^;\s]+)/i) || [])[1]?.toLowerCase() || retD;
+  const headerFrom = (authText.match(/header\.from=([^;\s]+)/i) || [])[1]?.toLowerCase() || fromD;
+  const received = (h["received"] || []).map(parseReceived).reverse();
+  const allIPs = [...new Set(ips(raw))],
+    pubIPs = allIPs.filter((x) => !privateIP(x));
+  const allEmails = [
+    ...new Set(
+      (raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []).map((x) => x.toLowerCase()),
+    ),
+  ];
+  // Coherencia cronológica de los saltos Received: cada salto debería fecharse igual o después que el anterior.
+  let chronoBreak = null;
+  const datedHops = received.map((x, i) => ({ i, dt: x.dt })).filter((x) => x.dt);
+  for (let k = 0; k < datedHops.length - 1; k++) {
+    const cur = datedHops[k],
+      nxt = datedHops[k + 1];
+    if (nxt.dt.getTime() - cur.dt.getTime() < -5 * 60 * 1000) {
+      chronoBreak = {
+        from: cur.i + 1,
+        to: nxt.i + 1,
+        diffMin: Math.round((cur.dt.getTime() - nxt.dt.getTime()) / 60000),
+      };
+      break;
+    }
+  }
+  const allDomains = [...new Set(domainish(raw).filter((d) => !/^\d+\.\d+/.test(d)))];
+  const alerts = [];
+  const add = (sev, title, detail, pts) => alerts.push({ sev, title, detail, pts });
+  if (displaySpoof)
+    add(
+      "high",
+      "El nombre visible del remitente incluye otra dirección de correo",
+      `El campo From muestra el texto "${displayPart.trim()}", que contiene la dirección ${displayEmail}, pero el mensaje se envía realmente desde ${from}. Es una técnica común para hacer creer al destinatario que el correo procede de una dirección de confianza.`,
+      20,
+    );
+  if (replyD && fromD && !sameOrg(replyD, fromD)) {
+    const freemailNote = isFreemail(replyD)
+      ? ` Además, ${replyD} es un proveedor de correo gratuito, algo atípico como canal de respuesta de una organización.`
+      : "";
+    add(
+      "high",
+      "Reply-To ajeno al dominio From",
+      `Las respuestas se dirigirían a ${replyD}, distinto de ${fromD}.${freemailNote}`,
+      isFreemail(replyD) ? 26 : 22,
+    );
+  }
+  if (retD && fromD && !sameOrg(retD, fromD))
+    add(
+      "medium",
+      "Return-Path no alineado con From",
+      `${retD} no pertenece al mismo dominio organizativo que ${fromD}. Puede ser legítimo en plataformas de envío, pero requiere contexto.`,
+      10,
+    );
+  if (dmarc === "fail" || dmarc === "temperror" || dmarc === "permerror")
+    add("high", "DMARC no supera la validación", `Resultado DMARC: ${dmarc.toUpperCase()}.`, 24);
+  if (spf === "fail" || spf === "softfail" || spf === "temperror" || spf === "permerror")
+    add(
+      spf === "fail" ? "high" : "medium",
+      "SPF con resultado adverso",
+      `Resultado SPF: ${spf.toUpperCase()}.`,
+      spf === "fail" ? 18 : 9,
+    );
+  if (dkim === "fail" || dkim === "temperror" || dkim === "permerror")
+    add("medium", "DKIM con resultado adverso", `Resultado DKIM: ${dkim.toUpperCase()}.`, 12);
+  if (msgD && fromD && !sameOrg(msgD, fromD))
+    add(
+      "low",
+      "Message-ID generado por otro dominio",
+      `${msgD} difiere del dominio visible ${fromD}. Es frecuente con proveedores externos, pero sirve como pivote.`,
+      5,
+    );
+  if (dkimD && fromD && !sameOrg(dkimD, fromD))
+    add(
+      "low",
+      "Dominio DKIM distinto de From",
+      `La firma usa d=${dkimD}. Comprueba alineación y proveedor de envío.`,
+      5,
+    );
+  if (smtpFrom && headerFrom && !sameOrg(smtpFrom, headerFrom))
+    add(
+      "medium",
+      "Posible falta de alineación SPF",
+      `smtp.mailfrom=${smtpFrom} frente a header.from=${headerFrom}.`,
+      10,
+    );
+  if (!received.length)
+    add(
+      "low",
+      "No se localizaron cabeceras Received",
+      "La ruta SMTP no puede reconstruirse con la información pegada.",
+      3,
+    );
+  if (received.length && received[0].publicIPs.length === 0)
+    add(
+      "low",
+      "Primer salto sin IP pública visible",
+      "El origen puede estar oculto por webmail, relays o infraestructura del proveedor.",
+      2,
+    );
+  if (!spf && !dkim && !dmarc)
+    add(
+      "medium",
+      "Sin resultados de autenticación visibles",
+      "No aparecen resultados SPF, DKIM ni DMARC interpretables en la cabecera.",
+      8,
+    );
+  if (chronoBreak)
+    add(
+      "high",
+      "Orden cronológico inconsistente en la ruta SMTP",
+      `El salto ${chronoBreak.from} está fechado ${chronoBreak.diffMin} minuto(s) después del salto ${chronoBreak.to}, lo cual es cronológicamente inconsistente (cada salto debería tener fecha igual o posterior al anterior). Puede deberse a relojes de servidor desincronizados, pero también es compatible con cabeceras "Received" añadidas o manipuladas manualmente.`,
+      18,
+    );
+  let score = Math.min(
+    100,
+    alerts.reduce((a, x) => a + x.pts, 0),
+  );
+  const result = {
+    h,
+    fromRaw,
+    toRaw,
+    replyRaw,
+    returnRaw,
+    senderRaw,
+    from,
+    to,
+    reply,
+    ret,
+    sender,
+    fromD,
+    replyD,
+    retD,
+    msg,
+    msgD,
+    subject: first(h, "subject"),
+    date: first(h, "date"),
+    spf,
+    dkim,
+    dmarc,
+    dkimD,
+    dkimS,
+    dkimA,
+    smtpFrom,
+    headerFrom,
+    received,
+    allIPs,
+    pubIPs,
+    allEmails,
+    allDomains,
+    alerts,
+    score,
+    xMailer: first(h, "x-mailer") || first(h, "user-agent"),
+    displaySpoof,
+    displayEmail,
+    displayPart: displayPart.trim(),
+    originIP,
+    chronoBreak,
+  };
+  state.result = result;
+  render(result);
+}
+function valClass(v) {
+  return ["pass", "bestguesspass"].includes(v)
+    ? "pass"
+    : ["fail", "softfail", "temperror", "permerror"].includes(v)
+      ? "fail"
+      : "neutral";
+}
+function render(r) {
+  $("#status").textContent = "Análisis completado";
+  $("#score").textContent = r.score;
+  $("#gauge").style.background =
+    `conic-gradient(${r.score >= 60 ? "var(--stamp-red)" : r.score >= 30 ? "var(--stamp-amber)" : "var(--stamp-green)"} ${r.score * 3.6}deg,var(--paper-dark) 0)`;
+  $("#verdict").textContent =
+    r.score >= 60
+      ? "Anomalías relevantes"
+      : r.score >= 30
+        ? "Revisión recomendada"
+        : "Sin anomalías fuertes";
+  $("#verdictText").textContent =
+    r.score >= 60
+      ? "Existen discrepancias que merecen validación manual y contextual."
+      : r.score >= 30
+        ? "Hay indicadores técnicos que conviene contrastar antes de concluir."
+        : "La cabecera no muestra señales técnicas fuertes según las reglas locales.";
+  $("#sIPs").textContent = r.allIPs.length;
+  $("#sDomains").textContent = r.allDomains.length;
+  $("#sHops").textContent = r.received.length;
+  $("#sAlerts").textContent = r.alerts.length;
+  $("#topchips").innerHTML = [
+    ["SPF", r.spf],
+    ["DKIM", r.dkim],
+    ["DMARC", r.dmarc],
+  ]
+    .map(
+      ([k, v]) =>
+        `<span class="chip ${valClass(v) === "pass" ? "ok" : valClass(v) === "fail" ? "bad" : "warn"}">${k}: ${(v || "N/D").toUpperCase()}</span>`,
+    )
+    .join("");
+  $("#identity").innerHTML =
+    `<table class="table"><tr><td>From</td><td class="mono">${esc(r.fromRaw || "—")}${r.displaySpoof ? ` <span class="chip bad" style="margin-left:6px">nombre ≠ dirección real</span>` : ""}</td></tr><tr><td>Reply-To</td><td class="mono">${esc(r.replyRaw || "—")}</td></tr><tr><td>Return-Path</td><td class="mono">${esc(r.returnRaw || "—")}</td></tr><tr><td>To</td><td class="mono">${esc(r.toRaw || "—")}</td></tr><tr><td>Subject</td><td>${esc(r.subject || "—")}</td></tr><tr><td>Date</td><td>${esc(r.date || "—")}</td></tr><tr><td>Message-ID</td><td class="mono">${esc(r.msg || "—")}</td></tr><tr><td>Mailer / User-Agent</td><td>${esc(r.xMailer || "—")}</td></tr>${r.originIP ? `<tr><td>IP origen (cabecera cliente)</td><td class="mono">${esc(r.originIP)}</td></tr>` : ""}</table>`;
+  for (const k of ["spf", "dkim", "dmarc"]) {
+    const el = $("#" + k);
+    el.textContent = (r[k] || "N/D").toUpperCase();
+    el.className = "authval " + valClass(r[k]);
+  }
+  $("#spfDetail").textContent = r.smtpFrom ? `smtp.mailfrom: ${r.smtpFrom}` : "";
+  $("#dkimDetail").textContent = r.dkimD ? `d=${r.dkimD}` : "";
+  $("#dmarcDetail").textContent = r.headerFrom ? `header.from: ${r.headerFrom}` : "";
+  $("#dkimExtra").innerHTML = r.dkimD
+    ? `<div class="sectiontitle">Firma DKIM</div><table class="table"><tr><td>Dominio (d)</td><td class="mono">${esc(r.dkimD)}</td></tr><tr><td>Selector (s)</td><td class="mono">${esc(r.dkimS || "—")}</td></tr><tr><td>Algoritmo (a)</td><td class="mono">${esc(r.dkimA || "—")}</td></tr><tr><td>Consulta DNS</td><td class="mono">${esc(r.dkimS ? `${r.dkimS}._domainkey.${r.dkimD}` : "—")}</td></tr></table>`
+    : "";
+  $("#alerts").innerHTML = r.alerts.length
+    ? r.alerts
+        .map(
+          (a) =>
+            `<div class="alert ${a.sev}"><div class="sev">${a.sev === "high" ? "ALTA" : a.sev === "medium" ? "MEDIA" : "BAJA"}</div><strong>${esc(a.title)}</strong><p>${esc(a.detail)}</p></div>`,
+        )
+        .join("")
+    : '<div class="empty">No se detectaron anomalías mediante las reglas actuales.</div>';
+  $("#timeline").innerHTML = r.received.length
+    ? `<div class="timeline">${r.received.map((x, i) => `<div class="hop"><div class="n">${i + 1}. ${esc(x.from || "Origen no identificado")} → ${esc(x.by || "servidor receptor")}</div><div class="meta">${esc(x.date || "fecha no disponible")} ${x.protocol ? "· " + esc(x.protocol) : ""} ${x.publicIPs.length ? "· IP " + esc(x.publicIPs.join(", ")) : ""}</div><code>${esc(x.raw)}</code></div>`).join("")}</div>`
+    : '<div class="empty">No hay cabeceras Received analizables.</div>';
+  renderKeyFacts(r);
+  renderIndicators(r);
+  renderPivots(r);
+  try {
+    buildGraph(r);
+  } catch (e) {
+    console.error("graph error", e);
+  }
+  renderInterpretation(r);
+  renderReport(r);
+}
+function renderKeyFacts(r) {
+  const li = [];
+  const pushLi = (ico, html) =>
+    li.push(`<li><span class="ico">${ico}</span><span>${html}</span></li>`);
+  pushLi(
+    "👤",
+    `Remitente visible: <b>${esc(r.from || r.fromRaw || "no identificado")}</b>${r.fromD ? ` (dominio ${esc(r.fromD)})` : ""}`,
+  );
+  if (r.displaySpoof) {
+    pushLi(
+      "🚩",
+      `El nombre mostrado contiene otra dirección (<b>${esc(r.displayEmail)}</b>) distinta de la real que envía el correo.`,
+    );
+  }
+  const authIcon = (v) =>
+    v === "pass"
+      ? "✅"
+      : v === "fail" || v === "softfail" || v === "temperror" || v === "permerror"
+        ? "❌"
+        : "➖";
+  pushLi(
+    "🔐",
+    `Autenticación: SPF ${authIcon(r.spf)} ${(r.spf || "N/D").toUpperCase()} · DKIM ${authIcon(r.dkim)} ${(r.dkim || "N/D").toUpperCase()} · DMARC ${authIcon(r.dmarc)} ${(r.dmarc || "N/D").toUpperCase()}`,
+  );
+  if (r.replyD && r.fromD && !sameOrg(r.replyD, r.fromD)) {
+    pushLi(
+      "↩️",
+      `Las respuestas van a <b>${esc(r.reply || r.replyD)}</b>, un dominio distinto al remitente visible${isFreemail(r.replyD) ? " y es un proveedor de correo gratuito" : ""}.`,
+    );
+  } else if (r.reply) {
+    pushLi("↩️", `Reply-To coincide con el dominio del remitente visible.`);
+  }
+  const firstHopIP = r.received[0]?.publicIPs?.[0] || r.originIP;
+  if (firstHopIP) {
+    pushLi(
+      "🌍",
+      `IP de origen más probable: <b class="mono">${esc(firstHopIP)}</b>${r.received[0]?.from ? ` (host declarado: ${esc(r.received[0].from)})` : ""}`,
+    );
+  } else {
+    pushLi("🌍", `No se ha podido identificar una IP pública de origen a partir de esta cabecera.`);
+  }
+  pushLi(
+    "🧭",
+    `Ruta SMTP: <b>${r.received.length}</b> salto(s) visible(s)${r.chronoBreak ? " · ⚠️ orden cronológico inconsistente" : ""}.`,
+  );
+  pushLi(
+    "📌",
+    `Indicadores extraídos para pivotar: <b>${r.pubIPs.length}</b> IP(s) · <b>${r.allDomains.length}</b> dominio(s) · <b>${r.allEmails.length}</b> correo(s).`,
+  );
+  $("#keyfacts").innerHTML =
+    `<div class="sectiontitle">Datos clave (vista rápida)</div><ul class="keyfacts">${li.join("")}</ul>`;
+}
+function renderIndicators(r) {
+  const items = [];
+  r.allEmails.slice(0, 12).forEach((v) => items.push(["email", v]));
+  r.pubIPs.slice(0, 16).forEach((v) => items.push(["IP pública", v]));
+  r.allDomains.slice(0, 20).forEach((v) => items.push(["dominio/host", v]));
+  $("#indicators").innerHTML = items.length
+    ? `<div class="indicator-grid">${items.map(([t, v]) => `<div class="indicator"><div class="type">${t}</div><div class="val mono">${esc(v)}</div></div>`).join("")}</div>`
+    : '<div class="empty">Sin indicadores.</div>';
+}
+function renderPivots(r) {
+  const p = [];
+  const ip = r.pubIPs[0] || r.originIP,
+    dom = r.fromD || r.msgD || r.dkimD;
+  if (ip) {
+    p.push([
+      "VirusTotal · IP",
+      `https://www.virustotal.com/gui/ip-address/${encodeURIComponent(ip)}`,
+    ]);
+    p.push(["AbuseIPDB · IP", `https://www.abuseipdb.com/check/${encodeURIComponent(ip)}`]);
+    p.push(["Shodan · IP", `https://www.shodan.io/host/${encodeURIComponent(ip)}`]);
+    p.push(["Censys · IP", `https://search.censys.io/hosts/${encodeURIComponent(ip)}`]);
+  }
+  if (dom) {
+    p.push([
+      "VirusTotal · dominio",
+      `https://www.virustotal.com/gui/domain/${encodeURIComponent(dom)}`,
+    ]);
+    p.push([
+      "urlscan.io · buscar dominio",
+      `https://urlscan.io/search/#domain:${encodeURIComponent(dom)}`,
+    ]);
+    p.push(["crt.sh · certificados", `https://crt.sh/?q=${encodeURIComponent("%." + dom)}`]);
+  }
+  if (r.dkimD && r.dkimS)
+    p.push([
+      "Google Admin Toolbox · DKIM",
+      `https://toolbox.googleapps.com/apps/dig/#TXT/${encodeURIComponent(r.dkimS + "._domainkey." + r.dkimD)}`,
+    ]);
+  $("#pivots").innerHTML = p.length
+    ? p
+        .map(
+          ([n, u]) =>
+            `<div class="pivot"><span>${esc(n)}</span><a target="_blank" rel="noopener" href="${u}">Abrir ↗</a></div>`,
+        )
+        .join("")
+    : '<div class="empty">No hay pivotes suficientes.</div>';
+}
+
+/* ===== 10 · RESUMEN INTERPRETATIVO ===== */
+function renderInterpretation(r) {
+  const paras = [];
+  const recs = [];
+  const tier = r.score >= 60 ? "alto" : r.score >= 30 ? "medio" : "bajo";
+  const verdictLabel =
+    tier === "alto"
+      ? "Prioridad alta · sospechoso"
+      : tier === "medio"
+        ? "Revisar con detalle"
+        : "Sin anomalías fuertes";
+  const verdictClass = tier === "alto" ? "" : tier === "medio" ? "warn" : "ok";
+
+  // 1. Apertura según nivel de riesgo
+  if (tier === "alto") {
+    paras.push(
+      `Este correo presenta varias señales técnicas que, combinadas, apuntan a una posible suplantación o manipulación del envío. Con una puntuación de ${r.score}/100 y ${r.alerts.length} alerta(s) detectada(s), se recomienda tratarlo como sospechoso mientras no se corrobore lo contrario.`,
+    );
+  } else if (tier === "medio") {
+    paras.push(
+      `El correo muestra algunas inconsistencias técnicas (puntuación ${r.score}/100, ${r.alerts.length} alerta(s)) que no son concluyentes por sí solas, pero que conviene contrastar antes de descartar el mensaje como legítimo o darlo por fraudulento.`,
+    );
+  } else {
+    paras.push(
+      `Con las reglas locales aplicadas, este correo no presenta discrepancias técnicas destacables (puntuación ${r.score}/100). Esto no certifica que el mensaje sea legítimo — solo indica que remitente, autenticación y ruta son coherentes entre sí según lo que se puede comprobar a partir de la cabecera.`,
+    );
+  }
+
+  // 2. Autenticación en lenguaje llano
+  const spfTxt =
+    r.spf === "pass"
+      ? `el servidor que envió el correo SÍ estaba autorizado a hacerlo en nombre de ${r.smtpFrom || r.fromD || "ese dominio"} (SPF: PASS)`
+      : r.spf === "fail" || r.spf === "softfail"
+        ? `el servidor que envió el correo NO estaba autorizado a hacerlo en nombre de ${r.smtpFrom || r.fromD || "ese dominio"} (SPF: ${r.spf.toUpperCase()}), lo que es propio de suplantación de remitente`
+        : `no hay un resultado SPF claro que confirmar`;
+  const dkimTxt =
+    r.dkim === "pass"
+      ? `la firma criptográfica del mensaje es válida (DKIM: PASS), es decir, el contenido no parece haberse alterado desde que salió del servidor firmante`
+      : r.dkim === "fail"
+        ? `la firma criptográfica del mensaje NO es válida (DKIM: FAIL), lo que puede indicar alteración del contenido o un envío mal configurado`
+        : `no hay firma DKIM verificable en la cabecera`;
+  const dmarcTxt =
+    r.dmarc === "pass"
+      ? `DMARC, que combina ambas comprobaciones, las da por buenas (PASS)`
+      : r.dmarc === "fail"
+        ? `DMARC — la política que decide qué hacer cuando SPF o DKIM fallan — indica FAIL: el dominio visible del remitente no queda protegido por esta capa`
+        : `no hay un resultado DMARC interpretable`;
+  paras.push(`En cuanto a autenticación: ${spfTxt}; ${dkimTxt}; y ${dmarcTxt}.`);
+
+  // 2b. Suplantación en el nombre visible
+  if (r.displaySpoof) {
+    paras.push(
+      `El campo "De" muestra el texto "${esc(r.displayPart)}", que a su vez contiene una dirección de correo (${esc(r.displayEmail)}) distinta de la dirección real que ha enviado el mensaje (${esc(r.from)}). Mostrar una dirección de confianza como texto visible mientras el envío real se hace desde otra cuenta es una técnica de ingeniería social habitual para superar una lectura rápida del destinatario.`,
+    );
+    recs.push(
+      `Comparar visualmente el remitente tal y como lo vería la víctima en su cliente de correo con la dirección real (${esc(r.from)}) para confirmar el engaño.`,
+    );
+  }
+
+  // 2c. Coherencia cronológica de la ruta
+  if (r.chronoBreak) {
+    paras.push(
+      `La ruta SMTP presenta una inconsistencia temporal: el salto ${r.chronoBreak.from} aparece fechado ${r.chronoBreak.diffMin} minuto(s) después del salto ${r.chronoBreak.to}, cuando cada salto debería tener una fecha igual o posterior al anterior. Esto puede deberse a un simple desajuste de reloj entre servidores, pero también es un patrón que aparece cuando se insertan o alteran manualmente cabeceras "Received" para simular una ruta de envío distinta a la real.`,
+    );
+    recs.push(
+      `Revisar con detalle los saltos ${r.chronoBreak.from} y ${r.chronoBreak.to} de la sección 06 y valorar si el desfase horario es compatible con zonas horarias/relojes de los servidores implicados, o si resulta sospechoso.`,
+    );
+  }
+
+  // 3. Coherencia de identidad (From / Reply-To / Return-Path)
+  const replyMismatch = r.replyD && r.fromD && !sameOrg(r.replyD, r.fromD);
+  const retMismatch = r.retD && r.fromD && !sameOrg(r.retD, r.fromD);
+  if (replyMismatch) {
+    const freemailPart = isFreemail(r.replyD)
+      ? ` Además, ${esc(r.replyD)} es un proveedor de correo gratuito de uso personal, algo muy poco habitual como canal oficial de respuesta de una organización.`
+      : "";
+    paras.push(
+      `El remitente visible usa el dominio ${esc(r.fromD)}, pero cualquier respuesta se dirigiría en realidad a ${esc(r.replyD)}. Este desvío entre "From" y "Reply-To" es una técnica habitual en fraude de facturación y suplantación de directivos (CEO fraud): la víctima cree responder a la organización legítima, pero la conversación real la controla otra dirección.${freemailPart}`,
+    );
+    recs.push(
+      `Verificar de forma independiente (teléfono, canal ya conocido) si ${esc(r.fromD)} realmente usa ${esc(r.replyD)} para responder a este tipo de comunicaciones.`,
+    );
+  } else if (r.replyD) {
+    paras.push(
+      `La dirección de respuesta (Reply-To) pertenece al mismo dominio organizativo que el remitente visible, sin indicios de desvío de la conversación.`,
+    );
+  }
+  if (retMismatch && !replyMismatch) {
+    paras.push(
+      `El Return-Path (${esc(r.retD)}) no coincide con el dominio del remitente visible (${esc(r.fromD)}). Esto puede ser normal en plataformas de envío masivo o marketing legítimas, pero conviene confirmar qué proveedor gestiona realmente el envío.`,
+    );
+  }
+
+  // 4. Ruta SMTP
+  if (r.received.length) {
+    const firstHop = r.received[0];
+    if (firstHop.publicIPs.length) {
+      paras.push(
+        `La ruta SMTP reconstruida tiene ${r.received.length} salto(s) visibles. El salto más cercano al origen expone la IP pública ${esc(firstHop.publicIPs.join(", "))}, procedente de "${esc(firstHop.from || "origen no identificado")}" — es el mejor candidato para pivotar en fuentes de reputación e infraestructura (sección 09).`,
+      );
+      recs.push(
+        `Contrastar la IP ${esc(firstHop.publicIPs[0])} en AbuseIPDB, VirusTotal y Shodan para valorar reputación, propietario e historial de abuso.`,
+      );
+    } else {
+      paras.push(
+        `La ruta SMTP tiene ${r.received.length} salto(s) visibles, pero el origen aparente no expone una IP pública directa — es habitual cuando el envío pasa por webmail o infraestructura del proveedor que oculta el host real, y limita lo que se puede rastrear solo con la cabecera.`,
+      );
+    }
+  } else {
+    paras.push(
+      `No se han encontrado cabeceras "Received" en el texto pegado, por lo que no es posible reconstruir la ruta del mensaje ni identificar el servidor de origen a partir de esta información.`,
+    );
+  }
+
+  // 5. Indicadores para pivotar
+  if (r.pubIPs.length || r.allDomains.length || r.allEmails.length) {
+    paras.push(
+      `Se han extraído ${r.pubIPs.length} IP(s) pública(s), ${r.allDomains.length} dominio(s)/host(s) y ${r.allEmails.length} dirección(es) de correo. Todos estos indicadores están listados en la sección 08 y varios tienen ya un acceso directo a fuentes OSINT en la sección 09.`,
+    );
+  }
+
+  // Recomendaciones generales según severidad
+  if (tier === "alto") {
+    recs.push(
+      "Priorizar este caso: la combinación de fallos de autenticación y/o desvío de identidad es un patrón típico de phishing o suplantación.",
+    );
+  }
+  if (r.dmarc === "fail" || r.spf === "fail") {
+    recs.push(
+      "Un fallo de SPF y/o DMARC en un dominio corporativo suele merecer aviso al equipo de TI/seguridad de esa organización, además de la investigación del caso.",
+    );
+  }
+  recs.push(
+    "Corroborar los hallazgos con al menos una fuente independiente antes de fundamentar cualquier decisión o informe en ellos.",
+  );
+
+  const stampCls = verdictClass ? ` ${verdictClass}` : "";
+  let html = `<div class="interpret"><span class="verdict-stamp${stampCls}">${esc(verdictLabel)}</span>`;
+  html += paras.map((p) => `<p>${p}</p>`).join("");
+  if (recs.length) {
+    html += `<div class="sectiontitle" style="margin-top:14px">Próximos pasos sugeridos</div><ul class="reclist">${recs.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+  }
+  html += `<div class="caveat">Este resumen se genera con reglas locales predefinidas a partir de lo que aparece en la cabecera. No sustituye el criterio del investigador ni constituye una atribución: es un punto de partida para priorizar y guiar la comprobación manual.</div></div>`;
+  $("#interpretation").innerHTML = html;
+
+  // Texto plano equivalente, para informe/exportación
+  const plain = [
+    `RESUMEN PARA EL INVESTIGADOR (${verdictLabel.toUpperCase()})`,
+    "",
+    ...paras,
+    "",
+    "PRÓXIMOS PASOS SUGERIDOS:",
+    ...recs.map((x) => "- " + x.replace(/<\/?[^>]+>/g, "")),
+    "",
+    "Nota: interpretación heurística local; no constituye dictamen pericial ni atribución.",
+  ].join("\n");
+  r.interpretationText = plain.replace(/<\/?[^>]+>/g, "");
+}
+
+function renderReport(r) {
+  let t = `RASTRO-HEADER · INFORME TÉCNICO DE CABECERA\n${"=".repeat(49)}\n\nIDENTIDAD\nFrom: ${r.fromRaw || "N/D"}${r.displaySpoof ? `  [ALERTA: nombre visible contiene ${r.displayEmail}, distinto de la dirección real]` : ""}\nReply-To: ${r.replyRaw || "N/D"}\nReturn-Path: ${r.returnRaw || "N/D"}\nTo: ${r.toRaw || "N/D"}\nSubject: ${r.subject || "N/D"}\nDate: ${r.date || "N/D"}\nMessage-ID: ${r.msg || "N/D"}\nIP origen (cabeceras X-Originating-IP/X-Sender-IP/Client-IP): ${r.originIP || "N/D"}\n\nAUTENTICACIÓN\nSPF: ${(r.spf || "N/D").toUpperCase()}${r.smtpFrom ? ` · smtp.mailfrom=${r.smtpFrom}` : ""}\nDKIM: ${(r.dkim || "N/D").toUpperCase()}${r.dkimD ? ` · d=${r.dkimD}${r.dkimS ? ` · s=${r.dkimS}` : ""}` : ""}\nDMARC: ${(r.dmarc || "N/D").toUpperCase()}${r.headerFrom ? ` · header.from=${r.headerFrom}` : ""}\n\nEVALUACIÓN\nNivel de anomalías técnicas: ${r.score}/100\nAlertas: ${r.alerts.length}\n`;
+  r.alerts.forEach((a) => (t += `\n[${a.sev.toUpperCase()}] ${a.title}\n${a.detail}\n`));
+  t += `\nRUTA SMTP (${r.received.length} saltos)\n`;
+  r.received.forEach(
+    (x, i) =>
+      (t += `${i + 1}. ${x.from || "?"} -> ${x.by || "?"}${x.publicIPs.length ? " [" + x.publicIPs.join(", ") + "]" : ""}${x.date ? " · " + x.date : ""}\n`),
+  );
+  t += `\nINDICADORES\nIPs públicas: ${r.pubIPs.join(", ") || "N/D"}\nDominios: ${r.allDomains.join(", ") || "N/D"}\nEmails: ${r.allEmails.join(", ") || "N/D"}\n`;
+  t += `\n${"=".repeat(49)}\n\n${r.interpretationText || ""}\n\n${"=".repeat(49)}\nNOTA\nLa puntuación representa anomalías técnicas detectadas mediante reglas locales. No equivale por sí sola a una atribución ni a una determinación de phishing/fraude.`;
+  $("#report").textContent = t;
+}
+// Interactive graph, dependency-free.
+const canvas = $("#graph"),
+  ctx = canvas.getContext("2d");
+let drag = null,
+  panning = false,
+  last = { x: 0, y: 0 };
+function buildGraph(r) {
+  const nodes = [],
+    edges = [],
+    idx = new Map();
+  const add = (id, label, type) => {
+    if (!id) return null;
+    id = id.toLowerCase();
+    if (!idx.has(id)) {
+      idx.set(id, nodes.length);
+      nodes.push({ id, label, type, x: 0, y: 0, vx: 0, vy: 0 });
+    }
+    return id;
+  };
+  const edge = (a, b) => {
+    if (a && b && a !== b && !edges.some((e) => e.a === a && e.b === b)) edges.push({ a, b });
+  };
+  const f = add(r.from, r.from || "From", "email"),
+    fd = add(r.fromD, r.fromD, "domain");
+  edge(f, fd);
+  const rep = add(r.reply, r.reply, "email");
+  if (rep) edge(f, rep);
+  const rd = add(r.retD, r.retD, "domain");
+  if (rd) edge(fd, rd);
+  const md = add(r.msgD, r.msgD, "domain");
+  if (md) edge(fd, md);
+  const kd = add(r.dkimD, r.dkimD, "auth");
+  if (kd) edge(fd, kd);
+  r.received.forEach((x) => {
+    const a = add(x.from, x.from, "host"),
+      b = add(x.by, x.by, "host");
+    edge(a, b);
+    x.publicIPs.forEach((ip) => {
+      const n = add(ip, ip, "ip");
+      edge(n, a || b);
+    });
+  });
+  if (r.originIP) {
+    const n = add(r.originIP, r.originIP, "ip");
+    if (n) edge(n, f);
+  }
+  nodes.forEach((n, i) => {
+    const ang = (i / Math.max(nodes.length, 1)) * Math.PI * 2;
+    n.x = Math.cos(ang) * 180 + (Math.random() - 0.5) * 60;
+    n.y = Math.sin(ang) * 135 + (Math.random() - 0.5) * 60;
+  });
+  state.graph = { nodes, edges, scale: 1, ox: 0, oy: 0 };
+  drawGraph();
+}
+function resize() {
+  if (!ctx) return;
+  const dpr = devicePixelRatio || 1,
+    rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawGraph();
+}
+window.addEventListener("resize", resize);
+setTimeout(resize, 50);
+function nodeColor(t) {
+  return t === "ip"
+    ? "#1f3d5c"
+    : t === "auth"
+      ? "#8a6a1c"
+      : t === "email"
+        ? "#9c2b2b"
+        : t === "domain"
+          ? "#33502f"
+          : "#4a3f36";
+}
+function worldToScreen(n) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: r.width / 2 + state.graph.ox + n.x * state.graph.scale,
+    y: r.height / 2 + state.graph.oy + n.y * state.graph.scale,
+  };
+}
+function screenToWorld(x, y) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (x - r.width / 2 - state.graph.ox) / state.graph.scale,
+    y: (y - r.height / 2 - state.graph.oy) / state.graph.scale,
+  };
+}
+function drawGraph() {
+  if (!ctx) return;
+  const r = canvas.getBoundingClientRect();
+  ctx.clearRect(0, 0, r.width, r.height);
+  const g = state.graph;
+  if (!g.nodes.length) {
+    ctx.fillStyle = "#4a3f36";
+    ctx.textAlign = "center";
+    ctx.font = "12px Courier Prime, monospace";
+    ctx.fillText("El grafo se generará al analizar una cabecera", r.width / 2, r.height / 2);
+    return;
+  }
+  for (const e of g.edges) {
+    const a = g.nodes.find((n) => n.id === e.a),
+      b = g.nodes.find((n) => n.id === e.b);
+    if (!a || !b) continue;
+    const A = worldToScreen(a),
+      B = worldToScreen(b);
+    ctx.strokeStyle = "rgba(43,35,32,.35)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.stroke();
+  }
+  for (const n of g.nodes) {
+    const p = worldToScreen(n),
+      rad = 8 + Math.min(7, n.label.length / 9);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = nodeColor(n.type);
+    ctx.fill();
+    ctx.strokeStyle = "#f0e6cc";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = "#2b2320";
+    ctx.font = "11px Courier Prime, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(n.label.length > 34 ? n.label.slice(0, 31) + "…" : n.label, p.x, p.y + rad + 15);
+  }
+}
+function hit(x, y) {
+  return [...state.graph.nodes].reverse().find((n) => {
+    const p = worldToScreen(n);
+    return Math.hypot(p.x - x, p.y - y) < 16;
+  });
+}
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  last = { x: e.offsetX, y: e.offsetY };
+  drag = hit(e.offsetX, e.offsetY);
+  panning = !drag;
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (drag) {
+    const w = screenToWorld(e.offsetX, e.offsetY);
+    drag.x = w.x;
+    drag.y = w.y;
+    drawGraph();
+  } else if (panning) {
+    state.graph.ox += e.offsetX - last.x;
+    state.graph.oy += e.offsetY - last.y;
+    last = { x: e.offsetX, y: e.offsetY };
+    drawGraph();
+  }
+});
+canvas.addEventListener("pointerup", () => {
+  drag = null;
+  panning = false;
+});
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    state.graph.scale = Math.max(
+      0.35,
+      Math.min(3, state.graph.scale * (e.deltaY < 0 ? 1.12 : 0.89)),
+    );
+    drawGraph();
+  },
+  { passive: false },
+);
+$("#zoomIn").onclick = () => {
+  state.graph.scale = Math.min(3, state.graph.scale * 1.2);
+  drawGraph();
+};
+$("#zoomOut").onclick = () => {
+  state.graph.scale = Math.max(0.35, state.graph.scale / 1.2);
+  drawGraph();
+};
+$("#resetGraph").onclick = () => {
+  state.graph.scale = 1;
+  state.graph.ox = state.graph.oy = 0;
+  drawGraph();
+};
+$("#analyze").onclick = () => {
+  const raw = $("#raw").value.trim();
+  if (!raw) {
+    alert("Pega primero una cabecera de correo.");
+    return;
+  }
+  analyze(raw);
+};
+$("#clear").onclick = () => {
+  $("#raw").value = "";
+  location.reload();
+};
+$("#paste").onclick = async () => {
+  try {
+    $("#raw").value = await navigator.clipboard.readText();
+  } catch {
+    alert("El navegador no ha permitido leer el portapapeles. Usa Ctrl+V / pegar manualmente.");
+  }
+};
+$("#sample").onclick = () => {
+  $("#raw").value =
+    `Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41]) by mx.google.com with SMTPS id x7-20020a056; Sat, 29 Aug 2026 19:23:11 +0200 (CEST)\nReceived: from outbound.suspicious-mail.example (outbound.suspicious-mail.example. [203.0.113.44]) by mail-sor-f41.google.com with ESMTPS id a1b2c3; Sat, 29 Aug 2026 19:23:09 +0200 (CEST)\nAuthentication-Results: mx.google.com; spf=pass (google.com: domain of bounce@mailer-example.net designates 203.0.113.44 as permitted sender) smtp.mailfrom=bounce@mailer-example.net; dkim=pass header.i=@mailer-example.net header.s=mta1 header.b=abcd; dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=empresa-segura.es\nDKIM-Signature: v=1; a=rsa-sha256; d=mailer-example.net; s=mta1; c=relaxed/relaxed; h=from:to:subject:date:message-id; bh=abc123; b=xyz456\nReturn-Path: <bounce@mailer-example.net>\nFrom: "Facturación" <facturacion@empresa-segura.es>\nReply-To: pagosurgentes@gmail.com\nTo: victima@example.org\nSubject: Factura pendiente - acción requerida\nDate: Sat, 29 Aug 2026 19:23:05 +0200\nMessage-ID: <20260829192305.48291@mailer-example.net>\nX-Mailer: PHPMailer 6.9.1\nMIME-Version: 1.0\nContent-Type: text/html; charset=UTF-8`;
+  analyze($("#raw").value);
+};
+function dl(name, content, type = "text/plain") {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("#copyReport").onclick = async () => {
+  await navigator.clipboard.writeText($("#report").textContent);
+  $("#copyReport").textContent = "Copiado";
+  setTimeout(() => ($("#copyReport").textContent = "Copiar"), 1000);
+};
+$("#txt").onclick = () => dl("rastro-header-informe.txt", $("#report").textContent);
+$("#json").onclick = () =>
+  state.result &&
+  dl("rastro-header-analisis.json", JSON.stringify(state.result, null, 2), "application/json");
+</script>
+</body>
+</html>
