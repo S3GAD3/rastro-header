@@ -3,9 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RASTRO-HEADER · Email Header Intelligence</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet">
+<title>RASTRO · HEADER — Análisis de cabeceras</title>
 <style>
 :root{
   --kraft:#d9c9a3; --kraft-dark:#c4b088; --kraft-shadow:#a8926a;
@@ -172,9 +170,73 @@ header.expediente-header .sub{color:var(--ink-soft);font-size:13px;max-width:66c
 
 @media(max-width:900px){.grid{grid-template-columns:1fr}.auth,.indicator-grid,.statrow{grid-template-columns:1fr 1fr}.graphwrap{height:400px}}
 @media(max-width:560px){.folder-body{padding:24px 14px}.auth,.indicator-grid,.statrow{grid-template-columns:1fr}.scorebox{grid-template-columns:1fr}.gauge{margin:auto}header.expediente-header h1{font-size:26px}}
+/* ===== SISTEMA VISUAL RASTRO 2.0 ===== */
+:root{
+  --rastro-navy:#071a33;--rastro-navy-2:#0b274b;--rastro-blue:#125a9c;--rastro-active:#1976c5;
+  --rastro-bg:#e9edf2;--rastro-panel:#fff;--rastro-soft:#f4f6f8;--rastro-border:#b9c4cf;
+  --rastro-text:#172432;--rastro-muted:#5d6b78;--rastro-success:#287a4b;--rastro-warning:#a66b00;
+  --rastro-danger:#a93434;--rastro-radius:4px;--header-h:78px;--nav-w:196px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 16px)}
+html,body{color:var(--rastro-text);font-family:"Segoe UI",Arial,sans-serif;background:var(--rastro-bg)}
+body{padding-top:var(--header-h)}
+button,input,textarea{font-family:inherit}.title-font{font-family:inherit;letter-spacing:.03em}
+.system-header{position:fixed;inset:0 0 auto 0;height:var(--header-h);z-index:1000;display:flex;align-items:center;gap:18px;padding:8px 22px;background:var(--rastro-navy);color:#fff;border-bottom:3px solid var(--rastro-active);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.brand-logo{width:126px;height:60px;object-fit:cover;object-position:center;border-radius:2px;flex:none}
+.module-id{min-width:0}.module-name{font-size:20px;font-weight:700;letter-spacing:.05em}.module-desc{margin-top:3px;color:#b9cce0;font-size:12px}
+.system-meta{margin-left:auto;display:flex;align-items:center;gap:13px;color:#dbe7f3;font:11px Consolas,"Courier New",monospace;white-space:nowrap}.status-dot{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#54b77b;box-shadow:0 0 0 2px rgba(84,183,123,.18)}
+.side-nav{position:fixed;z-index:900;left:0;top:var(--header-h);bottom:0;width:var(--nav-w);overflow-y:auto;background:var(--rastro-navy-2);border-right:1px solid #23476d;padding:12px 8px 54px}
+.side-nav a{position:relative;display:flex;align-items:center;gap:9px;padding:10px 9px;color:#d6e4f2;text-decoration:none;border-left:3px solid transparent;font-size:11px;font-weight:650;letter-spacing:.045em;text-transform:uppercase}
+.side-nav a:hover,.side-nav a:focus-visible{background:#10355f;color:#fff;outline:none}.side-nav a.active{background:var(--rastro-blue);border-left-color:#69b7f2;color:#fff}.nav-num{font:10px Consolas,monospace;color:#94afc9}
+.folder-wrap{max-width:none;margin:0 0 48px var(--nav-w);padding:18px 22px}.folder-tab,.tape,.corner,.stamp-mark,header.expediente-header{display:none}.folder-body{position:static;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.notice{border:1px solid #9cb6cf;border-left:4px solid var(--rastro-blue);background:#edf5fc;border-radius:var(--rastro-radius);padding:10px 13px;margin:0 0 14px;color:#29445f;font-size:12px}
+.grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:14px;margin-top:0}.card{scroll-margin-top:calc(var(--header-h) + 14px);background:var(--rastro-panel);border:1px solid var(--rastro-border);border-top:3px solid var(--rastro-blue);border-radius:var(--rastro-radius);box-shadow:0 1px 3px rgba(7,26,51,.09)}
+.head{min-height:43px;padding:9px 13px;border-bottom:1px solid var(--rastro-border);background:linear-gradient(#fff,#f2f5f8)}.title{font-family:inherit;font-size:12px;font-weight:750;letter-spacing:.06em;color:var(--rastro-navy);text-transform:uppercase}.body{padding:14px}.small{font-size:11px;color:var(--rastro-muted)}
+.editor,.report{background:#fff;border:1px solid #9eabb8;color:var(--rastro-text);border-radius:3px;font-family:Consolas,"Courier New",monospace}.editor{min-height:312px;padding:12px;font-size:12px}.editor:focus{border-color:var(--rastro-active);box-shadow:0 0 0 2px rgba(25,118,197,.16)}
+.toolbar{gap:7px}.btn{min-height:34px;padding:7px 12px;border:1px solid #94a3b2;background:#fff;color:#21364a;border-radius:3px;box-shadow:none;font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.025em}.btn:hover{transform:none;background:#edf3f8;box-shadow:none}.btn:focus-visible{outline:2px solid var(--rastro-active);outline-offset:2px}.btn.primary{border-color:var(--rastro-blue);background:var(--rastro-blue);color:#fff;box-shadow:none}.btn.primary:hover{background:var(--rastro-active);box-shadow:none}.btn.danger{border-color:#bc7979;color:var(--rastro-danger);background:#fff7f7}
+.scorebox{grid-template-columns:104px 1fr}.gauge{width:100px;height:100px;background:conic-gradient(var(--rastro-success) 0deg,#dfe5eb 0)}.gauge:before{inset:8px;background:#fff;border:1px solid var(--rastro-border)}.gauge strong{font-size:25px}.summary h2{font-family:inherit;font-size:18px;color:var(--rastro-navy)}
+.chip{border:1px solid var(--rastro-border);border-radius:3px;background:var(--rastro-soft);font-size:10px;font-weight:650}.chip.ok{border-color:#84b89a;color:#1f6840;background:#edf8f1}.chip.warn{border-color:#d2ae67;color:#805100;background:#fff7e6}.chip.bad{border-color:#cf8f8f;color:#8c2828;background:#fff0f0}.chip.info{border-color:#8ab2d5;color:#0d518e;background:#edf6fd}
+.keyfacts li{border-bottom:1px solid #dce2e8}.sectiontitle{font-family:inherit;color:var(--rastro-navy);font-size:12px;text-transform:uppercase}.table{font-size:12px}.table td{padding:7px 8px;border-bottom:1px solid #d9e0e6}.table tr:nth-child(even){background:#f7f9fb}.table td:first-child{color:var(--rastro-muted)}.mono{font-family:Consolas,"Courier New",monospace}
+.auth{gap:8px}.authbox,.stat,.indicator{border:1px solid var(--rastro-border);border-radius:3px;background:var(--rastro-soft)}.authbox b,.stat span,.indicator .type{font-family:inherit}.pass{color:var(--rastro-success)}.fail{color:var(--rastro-danger)}.neutral{color:var(--rastro-warning)}
+.alert{border:1px solid var(--rastro-border);border-left:4px solid var(--rastro-blue);background:var(--rastro-soft);border-radius:3px}.alert.high{border-left-color:var(--rastro-danger)}.alert.medium{border-left-color:var(--rastro-warning)}.empty{border:1px dashed #9daab7;border-radius:3px;background:var(--rastro-soft);color:var(--rastro-muted)}
+.hop{border-left-color:#9fb1c2}.hop:before{background:var(--rastro-blue);border-color:#fff}.hop .n{font-family:inherit}.hop code{background:var(--rastro-soft);border:1px solid var(--rastro-border);border-radius:3px;font-family:Consolas,"Courier New",monospace}
+.graphwrap{height:500px;background:#f8fafc;border-top:1px solid var(--rastro-border);touch-action:none}.graphlegend{border:1px solid var(--rastro-border);background:rgba(255,255,255,.96);border-radius:3px;color:var(--rastro-muted)}.graphcontrols{flex-wrap:wrap;justify-content:flex-end}
+.pivot{border:1px solid var(--rastro-border);background:var(--rastro-soft);border-radius:3px}.pivot a{color:var(--rastro-blue)}.report{border:1px solid var(--rastro-border);border-radius:3px;background:#f9fbfc;font-size:11.5px}
+.interpret{border:1px solid var(--rastro-border);border-left:4px solid var(--rastro-blue);border-radius:3px;background:var(--rastro-soft);box-shadow:none}.interpret .verdict-stamp{transform:none;border:1px solid #ca7777;border-radius:3px;font-family:inherit;font-size:11px;font-weight:750;background:#fff0f0}.interpret .verdict-stamp.ok{background:#edf8f1}.interpret .verdict-stamp.warn{background:#fff7e6}.interpret .reclist li{border:1px solid var(--rastro-border);border-radius:3px;background:#fff}.interpret .caveat{border-top:1px solid #cad3dc}
+.footer{padding:18px 0 24px;color:var(--rastro-muted)}.privacy-box{max-width:none;border:1px solid var(--rastro-border);border-radius:3px;background:var(--rastro-soft)}.stamp-note{transform:none;border:1px solid #aab5c0;color:var(--rastro-muted);border-radius:3px;font-family:inherit;font-size:10px}
+.author-mark{position:fixed;z-index:1200;right:9px;bottom:6px;color:#71808e;font:9px Consolas,"Courier New",monospace;letter-spacing:.08em;pointer-events:none}
+@media(max-width:1050px){:root{--nav-w:170px}.system-meta .optional{display:none}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+@media(max-width:720px){:root{--header-h:68px;--nav-w:0px}.system-header{padding:6px 10px;gap:10px}.brand-logo{width:100px;height:52px}.module-name{font-size:15px}.module-desc{display:none}.system-meta{font-size:9px;gap:7px}.system-meta .local,.system-meta .version-label{display:none}.side-nav{top:var(--header-h);right:0;bottom:auto;width:auto;height:44px;display:flex;overflow-x:auto;overflow-y:hidden;padding:4px 7px;background:var(--rastro-navy-2);border-right:0;border-bottom:1px solid #23476d}.side-nav a{flex:none;padding:8px 10px;border-left:0;border-bottom:3px solid transparent}.side-nav a.active{border-bottom-color:#69b7f2}.folder-wrap{margin:44px 0 42px;padding:12px 9px}.grid{gap:11px}.head{align-items:flex-start;flex-wrap:wrap}.toolbar{width:100%}.toolbar .btn{flex:1 1 130px}.graphwrap{height:420px}.graphcontrols{max-width:190px}.graphlegend{max-width:150px}.auth,.indicator-grid,.statrow{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.system-meta .version-value{display:none}.module-name{font-size:13px}.brand-logo{width:88px}.folder-wrap{padding:9px 6px}.body{padding:11px}.auth,.indicator-grid,.statrow{grid-template-columns:1fr}.scorebox{grid-template-columns:1fr}.graphwrap{height:380px}}
+@media print{body{padding:0;background:#fff}.system-header,.side-nav,.author-mark,.toolbar,.graphcontrols{display:none!important}.folder-wrap{margin:0;padding:0}.card{break-inside:avoid;box-shadow:none}}
 </style>
 </head>
 <body>
+<header class="system-header" aria-label="Cabecera del sistema">
+  <img class="brand-logo" src="data:image/webp;base64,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" alt="RASTRO — Kit de Investigación de Fuentes Abiertas">
+  <div class="module-id">
+    <div class="module-name">RASTRO · HEADER</div>
+    <div class="module-desc">Análisis técnico de cabeceras de correo electrónico</div>
+  </div>
+  <div class="system-meta">
+    <span><i class="status-dot"></i>SISTEMA OPERATIVO</span>
+    <span class="local">▣ ANÁLISIS LOCAL</span>
+    <span><span class="version-label">VERSIÓN </span><span class="version-value">2.0</span></span>
+  </div>
+</header>
+<nav class="side-nav" aria-label="Secciones del análisis">
+  <a class="active" href="#raw"><span class="nav-num">01</span> Consulta</a>
+  <a href="#status"><span class="nav-num">02</span> Evaluación</a>
+  <a href="#identity"><span class="nav-num">03</span> Identidad</a>
+  <a href="#spf"><span class="nav-num">04</span> Autenticación</a>
+  <a href="#alerts"><span class="nav-num">05</span> Alertas</a>
+  <a href="#timeline"><span class="nav-num">06</span> Cronología</a>
+  <a href="#graph"><span class="nav-num">07</span> Relaciones</a>
+  <a href="#indicators"><span class="nav-num">08</span> Indicadores</a>
+  <a href="#pivots"><span class="nav-num">09</span> Fuentes</a>
+  <a href="#interpretation"><span class="nav-num">10</span> Valoración</a>
+  <a href="#report"><span class="nav-num">11</span> Informe</a>
+</nav>
 <div class="folder-wrap">
   <div class="folder-tab title-font">EXPEDIENTE · RASTRO-HEADER</div>
   <div class="folder-body">
@@ -182,21 +244,7 @@ header.expediente-header .sub{color:var(--ink-soft);font-size:13px;max-width:66c
     <div class="corner tl"></div><div class="corner br"></div>
     <div class="stamp-mark">Confidencial</div>
 
-    <header class="expediente-header">
-      <div class="brandline">
-        <div class="badge"><svg viewBox="0 0 56 56" fill="none">
-          <circle cx="28" cy="28" r="26" stroke="#8a6a1c" stroke-width="1.5" opacity="0.6"/>
-          <circle cx="28" cy="28" r="20" stroke="#1f3d5c" stroke-width="1" opacity="0.5"/>
-          <path d="M28 10 L28 46 M10 28 L46 28" stroke="#8a6a1c" stroke-width="0.75" opacity="0.35"/>
-          <text x="28" y="25" text-anchor="middle" font-family="Courier Prime, monospace" font-size="9" font-weight="700" fill="#2b2320">OSINT</text>
-          <text x="28" y="37" text-anchor="middle" font-family="Courier Prime, monospace" font-size="8" font-weight="700" fill="#8a6a1c">S3GAD3</text>
-        </svg></div>
-        <div class="brand-txt"><div class="brand-eyebrow">Herramientas OSINT</div><div class="brand-name">OSINT <span>S3GAD3</span></div></div>
-      </div>
-      <h1 class="title-font">RASTRO-HEADER</h1>
-      <div class="sub">Análisis forense de cabeceras de correo · autenticación SPF/DKIM/DMARC, reconstrucción de ruta SMTP, grafo de infraestructura e interpretación asistida para el investigador.</div>
-      <div class="case-meta"><span>REF: <span id="refNum">—</span></span><span>KIT: RASTRO series companion</span><span id="today"></span></div>
-    </header>
+    <div hidden aria-hidden="true"><span id="refNum">—</span><span id="today"></span></div>
 
     <div class="notice">🔒 <b>Análisis 100% local</b> — la cabecera pegada se procesa en tu navegador y no se envía a ningún servidor. Los pivotes OSINT (sección 09) abren fuentes públicas externas solo cuando pulsas cada enlace. Tras analizar, revisa primero <b>"Datos clave"</b> (sección 02) para una lectura rápida, y la sección <b>10</b> para el informe interpretativo completo con recomendaciones.</div>
 
@@ -206,10 +254,10 @@ header.expediente-header .sub{color:var(--ink-soft);font-size:13px;max-width:66c
         <div class="body">
           <textarea id="raw" class="editor" spellcheck="false" placeholder="Received: from ...&#10;Authentication-Results: ...&#10;From: ...&#10;To: ...&#10;Subject: ...&#10;Message-ID: ..."></textarea>
           <div class="toolbar">
-            <button class="btn primary" id="analyze">▶ Analizar cabecera</button>
+            <button class="btn primary" id="analyze">Iniciar análisis</button>
             <button class="btn" id="sample">Cargar ejemplo</button>
             <button class="btn ghost" id="paste">Pegar</button>
-            <button class="btn danger" id="clear">Limpiar</button>
+            <button class="btn danger" id="clear">Limpiar consulta</button>
           </div>
           <div class="small" style="margin-top:10px">Consejo: pega la cabecera completa. Los campos <span class="kbd">Received</span> se analizan desde el salto más cercano al destinatario hacia el origen y después se invierten para la timeline.</div>
         </div>
@@ -268,13 +316,13 @@ header.expediente-header .sub{color:var(--ink-soft);font-size:13px;max-width:66c
       </div>
 
       <div class="card full">
-        <div class="head"><div class="title">11 · Informe técnico completo</div><div class="toolbar" style="margin:0"><button class="btn" id="copyReport">Copiar</button><button class="btn" id="txt">TXT</button><button class="btn" id="json">JSON</button></div></div>
+        <div class="head"><div class="title">11 · Informe técnico completo</div><div class="toolbar" style="margin:0"><button class="btn" id="copyReport">Copiar informe</button><button class="btn" id="txt">Exportar TXT</button><button class="btn" id="json">Exportar JSON</button></div></div>
         <div class="body"><div class="report" id="report">RASTRO-HEADER · pendiente de análisis.</div></div>
       </div>
     </div>
 
     <div class="footer">
-      RASTRO SERIES · EMAIL HEADER INTELLIGENCE · procesamiento client-side
+      RASTRO · HEADER · PROCESAMIENTO LOCAL EN EL NAVEGADOR
       <div class="privacy-box">
         <b>Disclaimer:</b> herramienta de uso interno autorizado para investigación de ciberinteligencia y cibercrimen. El análisis técnico y el resumen interpretativo se generan mediante reglas locales predefinidas; no constituyen un dictamen pericial ni una atribución. Una puntuación de anomalías alta es un indicio para priorizar la revisión, no una prueba de fraude o phishing por sí sola — corrobora siempre con fuentes independientes, contexto del caso y, si procede, cooperación con el proveedor de correo.
         <div><span class="stamp-note">Solo para uso investigativo</span></div>
@@ -282,6 +330,7 @@ header.expediente-header .sub{color:var(--ink-soft);font-size:13px;max-width:66c
     </div>
   </div>
 </div>
+<div class="author-mark">CREADO POR S3GAD3</div>
 <script>
 const $ = (s) => document.querySelector(s),
   esc = (s) =>
@@ -843,7 +892,7 @@ function renderPivots(r) {
     ? p
         .map(
           ([n, u]) =>
-            `<div class="pivot"><span>${esc(n)}</span><a target="_blank" rel="noopener" href="${u}">Abrir ↗</a></div>`,
+            `<div class="pivot"><span>${esc(n)}</span><a target="_blank" rel="noopener noreferrer" href="${u}">Abrir ↗</a></div>`,
         )
         .join("")
     : '<div class="empty">No hay pivotes suficientes.</div>';
@@ -1239,7 +1288,7 @@ function dl(name, content, type = "text/plain") {
 $("#copyReport").onclick = async () => {
   await navigator.clipboard.writeText($("#report").textContent);
   $("#copyReport").textContent = "Copiado";
-  setTimeout(() => ($("#copyReport").textContent = "Copiar"), 1000);
+  setTimeout(() => ($("#copyReport").textContent = "Copiar informe"), 1000);
 };
 $("#txt").onclick = () => dl("rastro-header-informe.txt", $("#report").textContent);
 $("#json").onclick = () =>
