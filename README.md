@@ -1,6 +1,6 @@
 # RASTRO-HEADER
 
-**Análisis forense de cabeceras de correo electrónico para investigación de ciberinteligencia y cibercrimen.**
+**Análisis forense de cabeceras de correo electrónico para la investigación en fuentes abiertas y la ciberinteligencia.**
 
 🔗 **Demo en vivo:** https://s3gad3.github.io/rastro-header/
 
@@ -19,7 +19,7 @@ Pegas la cabecera técnica completa de un correo (`Mostrar original` / `Ver orig
 - Genera un **grafo interactivo** de la infraestructura del envío (remitente, dominios, saltos, IPs).
 - Ofrece **accesos directos a fuentes OSINT** (VirusTotal, AbuseIPDB, Shodan, Censys, crt.sh, urlscan.io) ya construidos sobre los indicadores detectados.
 - Redacta un **resumen interpretativo en lenguaje natural**, con veredicto de prioridad y próximos pasos de investigación sugeridos.
-- Exporta un **informe técnico completo** (TXT / JSON / portapapeles) listo para adjuntar al expediente.
+- Exporta un **informe técnico completo** (TXT / JSON / portapapeles) listo para adjuntar a la documentación del caso.
 
 ## Privacidad
 
@@ -48,7 +48,7 @@ Puedes usar el botón **Cargar ejemplo** para ver un caso simulado de suplantaci
 
 ## Licencia
 
-Pendiente de definir. Uso interno autorizado para investigación de ciberinteligencia y cibercrimen.
+MIT. Consulta [LICENSE](LICENSE).
 
 ---
 
